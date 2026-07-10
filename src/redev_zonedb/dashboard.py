@@ -15,7 +15,8 @@ _STAGE_ORDER = db.STANDARD_STAGES + ["미상"]
 
 
 def _template():
-    return resources.files("redev_zonedb.templates").joinpath("dashboard.html").read_text(encoding="utf-8")
+    # templates/ 는 코드 패키지가 아니라 데이터 폴더 → 부모 패키지 기준으로 참조
+    return resources.files("redev_zonedb").joinpath("templates", "dashboard.html").read_text(encoding="utf-8")
 
 
 def build_data(con, fin_top=15, title="서울 재개발구역 데이터베이스", source="정비사업 정보몽땅"):

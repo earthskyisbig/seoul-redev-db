@@ -27,7 +27,8 @@ _MAPID_RE = re.compile(r"mapOpenPopup\('([^']+)'\)")
 
 def seoul_gu_codes():
     """{signguCode: 자치구명} — 패키지에 동봉된 서울 25개구 코드."""
-    with resources.files("redev_zonedb.data").joinpath("seoul_gu_codes.json").open(encoding="utf-8") as f:
+    # data/ 는 코드 패키지가 아니라 데이터 폴더 → 부모 패키지 기준으로 참조
+    with resources.files("redev_zonedb").joinpath("data", "seoul_gu_codes.json").open(encoding="utf-8") as f:
         return json.load(f)
 
 
