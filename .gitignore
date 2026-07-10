@@ -9,14 +9,16 @@ venv/
 
 # 사용자 데이터베이스 (스키마만 배포, 개인 데이터는 커밋 금지)
 *.db
-!schema_sample.db
 
-# 생성 산출물
-*.html
-!src/redev_zonedb/templates/*.html
-dashboard*.html
+# 생성 산출물 (대시보드 출력 등)
+/dashboard*.html
+/*.html
 _output/
 zonedb_refresh/
+_reports/
 
 # OS
 .DS_Store
+
+# ── 패키지 동봉 자원은 반드시 포함 (위 규칙보다 우선하도록 맨 마지막에 negation) ──
+!src/redev_zonedb/templates/dashboard.html

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{
+  --dark:#141413; --light:#faf9f5; --light-gray:#e8e6dc; --mid-gray:#b0aea5;
+  --orange:#d97757; --blue:#6a9bcc; --green:#788c5d;
+  --bg:var(--light); --bg-soft:#efede4; --surface:#fff;
+  --ink:#141413; --ink-2:#4a4945; --ink-3:#807e76;
+  --line:#dedbd0; --line-soft:#e8e6dc;
+  --accent:#b0532f; --accent-soft:#e5b39e; --bar-muted:#dcd9cd;
+  --good:#5f7a44; --warn:#a3651c; --crit:#a33a2a;
+  --st-early-bg:#e8e6dc; --st-early-tx:#57554d; --st-entry-bg:#dde4cf; --st-entry-tx:#46592f;
+  --st-late-bg:#f4dccf; --st-late-tx:#96431f; --st-done-bg:#e6e4db; --st-done-tx:#8a887f; --st-unk-tx:#94918a;
+  --shadow:0 1px 2px rgba(20,20,19,.05),0 6px 20px rgba(20,20,19,.06); --radius:16px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141413; --bg-soft:#1d1c1a; --surface:#232220; --ink:#f2f0e9; --ink-2:#c9c6bc; --ink-3:#94918a;
+  --line:#38362f; --line-soft:#2b2a26; --accent:#d67350; --accent-soft:#7a4530; --bar-muted:#3a3935;
+  --good:#93b26e; --warn:#d99a4e; --crit:#d9705c;
+  --st-early-bg:#33322d; --st-early-tx:#b3b0a5; --st-entry-bg:#38402c; --st-entry-tx:#b8cc95;
+  --st-late-bg:#4a2d1d; --st-late-tx:#eda876; --st-done-bg:#2c2b27; --st-done-tx:#8a887f;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);
+}}
+:root[data-theme="dark"]{
+  --bg:#141413; --bg-soft:#1d1c1a; --surface:#232220; --ink:#f2f0e9; --ink-2:#c9c6bc; --ink-3:#94918a;
+  --line:#38362f; --line-soft:#2b2a26; --accent:#d67350; --accent-soft:#7a4530; --bar-muted:#3a3935;
+  --good:#93b26e; --warn:#d99a4e; --crit:#d9705c;
+  --st-early-bg:#33322d; --st-early-tx:#b3b0a5; --st-entry-bg:#38402c; --st-entry-tx:#b8cc95;
+  --st-late-bg:#4a2d1d; --st-late-tx:#eda876; --st-done-bg:#2c2b27; --st-done-tx:#8a887f;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);
+}
+:root[data-theme="light"]{
+  --bg:#faf9f5; --bg-soft:#efede4; --surface:#fff; --ink:#141413; --ink-2:#4a4945; --ink-3:#807e76;
+  --line:#dedbd0; --line-soft:#e8e6dc; --accent:#b0532f; --accent-soft:#e5b39e; --bar-muted:#dcd9cd;
+  --good:#5f7a44; --warn:#a3651c; --crit:#a33a2a;
+  --st-early-bg:#e8e6dc; --st-early-tx:#57554d; --st-entry-bg:#dde4cf; --st-entry-tx:#46592f;
+  --st-late-bg:#f4dccf; --st-late-tx:#96431f; --st-done-bg:#e6e4db; --st-done-tx:#8a887f;
+  --shadow:0 1px 2px rgba(20,20,19,.05),0 6px 20px rgba(20,20,19,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Lora","Apple SD Gothic Neo",Georgia,"Noto Serif KR",serif;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Poppins","Apple SD Gothic Neo",-apple-system,"Segoe UI",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.num{font-family:"Poppins","Apple SD Gothic Neo",-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+section{padding:44px 0}
+.bg-soft{background:var(--bg-soft)}
+header.hero{position:relative;overflow:hidden;padding:56px 0 40px}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;pointer-events:none}
+.blob.a{width:420px;height:420px;background:var(--orange);top:-180px;right:-100px;animation:driftA 18s ease-in-out infinite alternate}
+.blob.b{width:300px;height:300px;background:var(--blue);bottom:-160px;left:-80px;opacity:.22;animation:driftB 22s ease-in-out infinite alternate}
+@keyframes driftA{from{transform:translate(0,0)}to{transform:translate(-50px,40px)}}
+@keyframes driftB{from{transform:translate(0,0)}to{transform:translate(60px,-30px)}}
+.eyebrow{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-2);display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange)}
+h1{font-size:clamp(26px,4vw,40px);margin:0 0 10px}
+.lede{font-style:italic;color:var(--ink-2);max-width:62ch;margin:0 0 26px}
+.meta-pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:12px;font-weight:600;padding:5px 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--surface)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:30px;position:relative}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.tile .k{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:6px}
+.tile .v{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:32px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile .s{font-size:13px;color:var(--ink-2);margin-top:4px}
+.tile.accent .v{color:var(--accent)}
+h2{font-size:22px;margin:0 0 4px}
+.sub{color:var(--ink-2);font-size:14.5px;margin:0 0 22px;max-width:70ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;box-shadow:var(--shadow)}
+.row{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:12px;padding:4px 0}
+.row .lbl{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:13px;font-weight:500;color:var(--ink-2);text-align:right;white-space:nowrap}
+.row .val{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.track{position:relative;height:22px;display:flex;align-items:center;gap:2px}
+.bar{height:18px;border-radius:0 4px 4px 0;background:var(--accent);min-width:2px;transition:width .5s ease}
+.bar.muted{background:var(--bar-muted)}
+.bar.only{border-radius:4px}
+.bar:hover{filter:brightness(1.12)}
+.row.hl .lbl{color:var(--accent);font-weight:600}
+.legend{display:flex;gap:18px;align-items:center;margin:0 0 14px;font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:12.5px;color:var(--ink-2)}
+.legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note-inline{font-size:13px;color:var(--ink-3);margin-top:14px;font-style:italic}
+.chip-group{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.chip{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:13px;font-weight:600;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer}
+.chip.on{background:var(--surface);color:var(--accent);border-color:var(--accent)}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--dark);color:#faf9f5;font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:12.5px;line-height:1.5;padding:8px 12px;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.3);opacity:0;transition:opacity .12s;max-width:260px}
+.on-dark{background:var(--dark);color:#f2f0e9}
+.on-dark .eyebrow{color:#c9c6bc}.on-dark h2{color:#faf9f5}.on-dark .sub{color:#b5b2a8}
+.wcard{background:#232220;border:1px solid #3d3b34;border-radius:18px;padding:26px 28px;box-shadow:0 8px 30px rgba(0,0,0,.35);margin-bottom:12px}
+.wcard .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.badge{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px}
+.badge.today{background:var(--orange);color:#fff}
+.badge.status{background:transparent;border:1px solid #55524a;color:#c9c6bc}
+.wcard h3{font-size:19px;margin:0 0 4px;color:#faf9f5}
+.wcard .zone{color:#e0a184;font-size:14px;margin-bottom:16px;font-style:italic}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.wstat .k{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#94918a;margin-bottom:3px}
+.wstat .v{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;color:#f2f0e9}
+.wstat .v small{font-size:12px;color:#94918a;font-weight:500}
+.wcheck{border-top:1px dashed #45423a;padding-top:16px;font-size:14px;color:#c9c6bc;line-height:1.8}
+.wcheck b{color:#f2f0e9}
+.tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th.r,td.r{text-align:right}
+td{padding:11px 16px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+td.r{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums;font-weight:600}
+tr:last-child td{border-bottom:none}
+td .gu{font-size:12px;color:var(--ink-3);display:block}
+.prate-hi{color:var(--accent)}
+.search{flex:1;min-width:220px;font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:14px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none}
+.search:focus{border-color:var(--accent)}
+.dir-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.stage-legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-bottom:20px;font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:12.5px;color:var(--ink-2)}
+.stage-legend .it{display:flex;align-items:center;gap:6px}
+.stage-legend .sw{width:14px;height:14px;border-radius:4px}
+details.gu{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+details.gu summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:15px 20px;user-select:none}
+details.gu summary::-webkit-details-marker{display:none}
+details.gu summary::after{content:"+";font-family:"Poppins",sans-serif;font-size:18px;font-weight:600;color:var(--ink-3);margin-left:auto}
+details.gu[open] summary::after{content:"\2212"}
+.gu-name{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:15.5px;min-width:76px}
+.gu-cnt{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-3);min-width:44px}
+.gu-strip{flex:1;max-width:340px;height:10px;border-radius:5px;overflow:hidden;display:flex;gap:1px}
+.gu-strip span{height:100%}
+.zlist{border-top:1px solid var(--line-soft);padding:8px 20px 16px}
+.zrow{display:grid;grid-template-columns:104px 1fr auto;gap:12px;align-items:baseline;padding:6.5px 0;border-bottom:1px dashed var(--line-soft);font-size:14px}
+.zrow:last-child{border-bottom:none}
+.zname{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-weight:500;font-size:13.5px}
+.ztype{font-size:12px;color:var(--ink-3);text-align:right;white-space:nowrap}
+.stbadge{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:8px;white-space:nowrap;text-align:center}
+.st-early{background:var(--st-early-bg);color:var(--st-early-tx)}
+.st-entry{background:var(--st-entry-bg);color:var(--st-entry-tx)}
+.st-late{background:var(--st-late-bg);color:var(--st-late-tx)}
+.st-done{background:var(--st-done-bg);color:var(--st-done-tx)}
+.st-unk{background:transparent;border:1px dashed var(--mid-gray);color:var(--st-unk-tx)}
+.dir-count{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:13px;color:var(--ink-3);margin-bottom:12px}
+.dir-empty{padding:26px;text-align:center;color:var(--ink-3);font-style:italic}
+footer{padding:34px 0 50px;color:var(--ink-3);font-size:13px}
+footer code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bg-soft);padding:2px 7px;border-radius:6px}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in-view{opacity:1;transform:none}
+.hidden{display:none}
+@media (max-width:640px){.row{grid-template-columns:96px 1fr 52px}.panel{padding:20px 16px}.zrow{grid-template-columns:92px 1fr}.ztype{display:none}.gu-strip{display:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="wrap">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p class="lede" id="lede"></p>
+    <div class="meta-pills" id="pills"></div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</header>
+
+<section class="reveal">
+  <div class="wrap">
+    <div class="eyebrow">Pipeline</div>
+    <h2>사업 단계별 분포</h2>
+    <p class="sub">정비사업 진행 순서대로 정렬. 막대에 마우스를 올리면 비중이 표시됩니다.</p>
+    <div class="panel" id="stageChart"></div>
+  </div>
+</section>
+
+<section class="bg-soft reveal">
+  <div class="wrap">
+    <div class="eyebrow">Districts</div>
+    <h2>자치구별 구역 수</h2>
+    <p class="sub">주황 구간이 관리처분 단계 구역입니다.</p>
+    <div class="panel">
+      <div class="chip-group">
+        <button class="chip on" data-sort="total">전체 구역수 순</button>
+        <button class="chip" data-sort="mgmt">관리처분 순</button>
+      </div>
+      <div class="legend"><span><span class="sw" style="background:var(--accent)"></span>관리처분</span><span><span class="sw" style="background:var(--bar-muted)"></span>그 외 단계</span></div>
+      <div id="guChart"></div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <div class="eyebrow">Types</div>
+    <h2>사업 유형 구성</h2>
+    <p class="sub" id="typeSub"></p>
+    <div class="panel" id="typeChart"></div>
+  </div>
+</section>
+
+<section class="on-dark reveal" id="watchSection">
+  <div class="wrap">
+    <div class="eyebrow">Watchlist</div>
+    <h2>관심 경매물건</h2>
+    <p class="sub" id="watchSub"></p>
+    <div id="watchCards"></div>
+  </div>
+</section>
+
+<section class="bg-soft reveal" id="finSection">
+  <div class="wrap">
+    <div class="eyebrow">Financials</div>
+    <h2 id="finTitle"></h2>
+    <p class="sub">비례율 100% 초과는 종전자산 가치가 그대로 이상으로 인정된다는 뜻(사업성 양호).</p>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>구역</th><th class="r">비례율</th><th class="r">총 세대수</th><th class="r">조합원</th><th>비고</th></tr></thead>
+      <tbody id="finBody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <div class="eyebrow">Directory</div>
+    <h2 id="dirTitle"></h2>
+    <p class="sub">자치구를 클릭해 펼치세요. 색상은 투자 관점의 4개 국면이며, 배지에는 정확한 단계명이 함께 표시됩니다.</p>
+    <div class="stage-legend">
+      <span class="it"><span class="sw" style="background:var(--st-early-bg);border:1px solid var(--line)"></span>초기 (구역지정전·구역지정·추진위)</span>
+      <span class="it"><span class="sw" style="background:var(--st-entry-bg)"></span>조합원 진입 구간 (조합설립·사업시행인가)</span>
+      <span class="it"><span class="sw" style="background:var(--st-late-bg)"></span>관리처분 이후 (관리처분·이주철거·착공)</span>
+      <span class="it"><span class="sw" style="background:var(--st-done-bg);border:1px solid var(--line)"></span>준공</span>
+      <span class="it"><span class="sw" style="border:1px dashed var(--mid-gray)"></span>미상</span>
+    </div>
+    <div class="dir-controls">
+      <input class="search" id="zsearch" type="search" placeholder="구역명·유형 검색">
+      <div class="chip-group" id="phaseChips">
+        <button class="chip on" data-ph="all">전체</button>
+        <button class="chip" data-ph="early">초기</button>
+        <button class="chip" data-ph="entry">진입 구간</button>
+        <button class="chip" data-ph="late">관리처분~착공</button>
+        <button class="chip" data-ph="done">준공</button>
+      </div>
+    </div>
+    <div class="dir-count" id="dirCount"></div>
+    <div id="dirList"></div>
+  </div>
+</section>
+
+<footer><div class="wrap" id="footer"></div></footer>
+<div id="tip"></div>
+
+<script>
+const DATA = __REDEV_DASHBOARD_DATA__;
+const M = DATA.meta;
+const fmt = n => Number(n).toLocaleString('ko-KR');
+const eok = w => w ? (w/1e8).toFixed(2) : null;
+
+// ── 헤더 ──
+document.getElementById('eyebrow').textContent = M.eyebrow;
+document.getElementById('title').textContent = M.title;
+document.getElementById('lede').textContent = M.lede;
+document.getElementById('pills').innerHTML = M.pills.map(p=>`<span class="pill">${p}</span>`).join('');
+document.getElementById('tiles').innerHTML = DATA.tiles.map(t=>
+  `<div class="tile${t.accent?' accent':''}"><div class="k">${t.k}</div><div class="v num">${t.v}</div><div class="s">${t.s||''}</div></div>`).join('');
+document.getElementById('typeSub').textContent = M.type_sub;
+document.getElementById('finTitle').textContent = `비례율 확보 구역 Top ${DATA.fin.length}`;
+document.getElementById('dirTitle').textContent = `전체 구역 디렉토리 — ${fmt(M.total)}건`;
+document.getElementById('footer').innerHTML = M.footer;
+
+// ── 툴팁 ──
+const tip = document.getElementById('tip');
+function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;moveTip(e);}
+function moveTip(e){const p=14,w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+p,y=e.clientY+p;
+  if(x+w>innerWidth-8)x=e.clientX-w-p; if(y+h>innerHeight-8)y=e.clientY-h-p; tip.style.left=x+'px';tip.style.top=y+'px';}
+const hideTip=()=>tip.style.opacity=0;
+function bindBars(){document.querySelectorAll('.bar[data-t]').forEach(b=>{
+  b.onmouseenter=e=>showTip(e,b.dataset.t); b.onmousemove=moveTip; b.onmouseleave=hideTip;});}
+
+// ── 단계별 ──
+(function(){
+  const max=Math.max(...DATA.stages.map(d=>d[1]));
+  document.getElementById('stageChart').innerHTML = DATA.stages.map(([n,c])=>{
+    const hl = n==='관리처분'?' hl':'';
+    return `<div class="row${hl}"><div class="lbl">${n}</div><div class="track"><div class="bar only" data-t="<b>${n}</b><br>${fmt(c)}건 · ${(c/M.total*100).toFixed(1)}%" style="width:${(c/max*100)}%"></div></div><div class="val num">${fmt(c)}</div></div>`;
+  }).join('');
+})();
+
+// ── 자치구별 (정렬 토글) ──
+function renderGu(key){
+  const d=[...DATA.gu].sort((a,b)=> key==='mgmt' ? (b[2]-a[2]||b[1]-a[1]) : b[1]-a[1]);
+  const max=Math.max(...d.map(x=>x[1]));
+  document.getElementById('guChart').innerHTML = d.map(([gu,total,mgmt])=>{
+    const rest=total-mgmt, t=`<b>${gu}</b><br>전체 ${fmt(total)}건<br>관리처분 ${fmt(mgmt)} · 그 외 ${fmt(rest)}`;
+    let bars='';
+    if(mgmt>0) bars+=`<div class="bar" data-t="${t}" style="width:${mgmt/max*100}%;${rest===0?'border-radius:4px;':'border-radius:4px 0 0 4px;'}"></div>`;
+    if(rest>0) bars+=`<div class="bar muted${mgmt===0?' only':''}" data-t="${t}" style="width:${rest/max*100}%"></div>`;
+    return `<div class="row"><div class="lbl">${gu}</div><div class="track">${bars}</div><div class="val num">${fmt(total)}</div></div>`;
+  }).join('');
+  bindBars();
+}
+document.querySelectorAll('.chip[data-sort]').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('.chip[data-sort]').forEach(x=>x.classList.remove('on')); c.classList.add('on'); renderGu(c.dataset.sort);}));
+
+// ── 유형 ──
+(function(){
+  const max=Math.max(...DATA.types.map(d=>d[1]));
+  document.getElementById('typeChart').innerHTML = DATA.types.map(([n,c])=>{
+    const redev=/재개발|재정비/.test(n)&&n!=='기타';
+    return `<div class="row"><div class="lbl" style="width:auto">${n}</div><div class="track"><div class="bar only${redev?'':' muted'}" data-t="<b>${n}</b><br>${fmt(c)}건 · ${(c/M.total*100).toFixed(1)}%" style="width:${c/max*100}%"></div></div><div class="val num">${fmt(c)}</div></div>`;
+  }).join('');
+})();
+
+// ── 관심물건 ──
+(function(){
+  const sec=document.getElementById('watchSection');
+  if(!DATA.watchlist.length){sec.classList.add('hidden');return;}
+  document.getElementById('watchSub').textContent = `구역 DB와 연동된 경매 워치리스트. 현재 ${DATA.watchlist.length}건 추적 중.`;
+  document.getElementById('watchCards').innerHTML = DATA.watchlist.map(w=>{
+    const g=[['감정가',eok(w.appraisal)],['최저가',eok(w.min_price)],['입찰상한',eok(w.bid_cap)]]
+      .filter(x=>x[1]).map(([k,v])=>`<div class="wstat"><div class="k">${k}</div><div class="v num">${v}<small>억</small></div></div>`).join('');
+    return `<div class="wcard"><div class="top">${w.auction_date?`<span class="badge today">매각기일 ${w.auction_date}</span>`:''}${w.status?`<span class="badge status">${w.status}</span>`:''}${w.verdict?`<span class="badge status">${w.verdict}</span>`:''}</div>
+      <h3>${w.property||w.case_no||''}</h3>${w.zone?`<div class="zone">${w.zone}</div>`:''}
+      <div class="wgrid">${g}</div>${w.checklist?`<div class="wcheck"><b>확인 체크</b> — ${w.checklist}</div>`:''}</div>`;
+  }).join('');
+})();
+
+// ── 재무 테이블 ──
+(function(){
+  const sec=document.getElementById('finSection');
+  if(!DATA.fin.length){sec.classList.add('hidden');return;}
+  document.getElementById('finBody').innerHTML = DATA.fin.map(([name,gu,pr,units,mem,note])=>{
+    const hi=pr>=105?' prate-hi':'';
+    return `<tr><td><b>${name}</b><span class="gu">${gu||''}</span></td><td class="r${hi}">${pr.toFixed(2)}%</td><td class="r">${units?fmt(units):'—'}</td><td class="r">${mem?fmt(mem):'—'}</td><td style="font-size:13px;color:var(--ink-2)">${note||''}</td></tr>`;
+  }).join('');
+})();
+
+// ── 디렉토리 ──
+const PHASE=s=>(s==='구역지정전'||s==='구역지정'||s==='추진위'?'early':s==='조합설립'||s==='사업시행인가'?'entry':s==='관리처분'||s==='이주철거'||s==='착공'?'late':s==='준공'?'done':'unk');
+const PH_CLASS={early:'st-early',entry:'st-entry',late:'st-late',done:'st-done',unk:'st-unk'};
+const PH_SW={early:'var(--st-early-bg)',entry:'var(--st-entry-bg)',late:'var(--st-late-bg)',done:'var(--st-done-bg)',unk:'var(--mid-gray)'};
+const SORD={구역지정전:0,구역지정:1,추진위:2,조합설립:3,사업시행인가:4,관리처분:5,이주철거:6,착공:7,준공:8,미상:9};
+const GU_ORDER=[...DATA.gu].sort((a,b)=>b[1]-a[1]).map(g=>g[0]);
+let curPh='all', curQ='';
+function renderDir(){
+  const q=curQ.trim().toLowerCase();
+  const f=DATA.zones.filter(z=>{
+    if(curPh!=='all'&&PHASE(z[3])!==curPh)return false;
+    if(q&&!(z[1].toLowerCase().includes(q)||(z[2]||'').toLowerCase().includes(q)||z[0].includes(q)))return false;
+    return true;});
+  document.getElementById('dirCount').textContent = `${fmt(f.length)}건 표시`+(f.length!==DATA.zones.length?` (전체 ${fmt(DATA.zones.length)})`:'');
+  const byGu={}; f.forEach(z=>(byGu[z[0]]=byGu[z[0]]||[]).push(z));
+  const gus=GU_ORDER.filter(g=>byGu[g]);
+  if(!gus.length){document.getElementById('dirList').innerHTML='<div class="dir-empty">조건에 맞는 구역이 없습니다.</div>';return;}
+  const open=(q||curPh!=='all');
+  document.getElementById('dirList').innerHTML = gus.map(gu=>{
+    const zs=[...byGu[gu]].sort((a,b)=>(SORD[a[3]]??9)-(SORD[b[3]]??9)||a[1].localeCompare(b[1],'ko'));
+    const comp={early:0,entry:0,late:0,done:0,unk:0}; zs.forEach(z=>comp[PHASE(z[3])]++);
+    const strip=['early','entry','late','done','unk'].filter(p=>comp[p]>0).map(p=>`<span style="width:${comp[p]/zs.length*100}%;background:${PH_SW[p]}"></span>`).join('');
+    const rows=zs.map(z=>`<div class="zrow"><span class="stbadge ${PH_CLASS[PHASE(z[3])]}">${z[3]}</span><span class="zname">${z[1]}</span><span class="ztype">${z[2]||''}</span></div>`).join('');
+    return `<details class="gu"${open?' open':''}><summary><span class="gu-name">${gu}</span><span class="gu-cnt num">${fmt(zs.length)}건</span><span class="gu-strip">${strip}</span></summary><div class="zlist">${rows}</div></details>`;
+  }).join('');
+}
+document.getElementById('zsearch').addEventListener('input',e=>{curQ=e.target.value;renderDir();});
+document.querySelectorAll('#phaseChips .chip').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('#phaseChips .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');curPh=c.dataset.ph;renderDir();}));
+
+renderGu('total'); renderDir(); bindBars();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in-view');}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
