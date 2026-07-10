@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# 사용자 데이터베이스 (스키마만 배포, 개인 데이터는 커밋 금지)
+*.db
+!schema_sample.db
+
+# 생성 산출물
+*.html
+!src/redev_zonedb/templates/*.html
+dashboard*.html
+_output/
+zonedb_refresh/
+
+# OS
+.DS_Store
