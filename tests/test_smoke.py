@@ -64,3 +64,13 @@ def test_dashboard_generate(tmp_path):
     assert n == 2
     html = out.read_text(encoding="utf-8")
     assert "전농8구역" in html and "__REDEV_DASHBOARD_DATA__" not in html
+    # 테마 전환 컨트롤이 들어있어야 한다
+    assert 'data-theme-set="dark"' in html and "redev-theme" in html
+
+
+def test_dashboard_empty_db(tmp_path):
+    # 빈 DB로도 생성돼야 한다(0-나눗셈 방지)
+    con = _mem()
+    out = tmp_path / "empty.html"
+    assert dashboard.generate(con, str(out)) == 0
+    assert out.exists()

@@ -137,6 +137,11 @@ details.gu[open] summary::after{content:"\2212"}
 .st-unk{background:transparent;border:1px dashed var(--mid-gray);color:var(--st-unk-tx)}
 .dir-count{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:13px;color:var(--ink-3);margin-bottom:12px}
 .dir-empty{padding:26px;text-align:center;color:var(--ink-3);font-style:italic}
+.theme-switch{position:fixed;top:14px;right:14px;z-index:60;display:flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--surface) 86%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.theme-switch button{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;border:0;background:transparent;color:var(--ink-3);cursor:pointer;line-height:1;display:flex;align-items:center;gap:4px}
+.theme-switch button.on{background:var(--accent);color:#fff}
+.theme-switch button:not(.on):hover{color:var(--ink)}
+@media (max-width:640px){.theme-switch button span{display:none}.theme-switch button{padding:6px 8px}}
 footer{padding:34px 0 50px;color:var(--ink-3);font-size:13px}
 footer code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bg-soft);padding:2px 7px;border-radius:6px}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
@@ -146,6 +151,15 @@ footer code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:v
 </style>
 </head>
 <body>
+<script>
+  // 저장된 테마를 렌더 전에 적용 (깜빡임 방지). 'auto'면 OS 설정을 따름.
+  (function(){var t=localStorage.getItem('redev-theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t;})();
+</script>
+<div class="theme-switch" role="group" aria-label="테마 전환">
+  <button data-theme-set="auto" title="시스템 설정 따르기">◐<span> 시스템</span></button>
+  <button data-theme-set="light" title="라이트 모드">☀<span> 라이트</span></button>
+  <button data-theme-set="dark" title="다크 모드">☾<span> 다크</span></button>
+</div>
 <header class="hero">
   <div class="blob a"></div><div class="blob b"></div>
   <div class="wrap">
@@ -243,6 +257,18 @@ footer code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:v
 <div id="tip"></div>
 
 <script>
+// ── 테마 전환 (시스템/라이트/다크, localStorage 저장) ──
+(function(){
+  const root=document.documentElement, KEY='redev-theme';
+  const btns=[].slice.call(document.querySelectorAll('[data-theme-set]'));
+  function apply(t){
+    if(t==='auto') root.removeAttribute('data-theme'); else root.dataset.theme=t;
+    btns.forEach(b=>b.classList.toggle('on', b.dataset.themeSet===t));
+  }
+  apply(localStorage.getItem(KEY)||'auto');
+  btns.forEach(b=>b.addEventListener('click',()=>{localStorage.setItem(KEY,b.dataset.themeSet);apply(b.dataset.themeSet);}));
+})();
+
 const DATA = __REDEV_DASHBOARD_DATA__;
 const M = DATA.meta;
 const fmt = n => Number(n).toLocaleString('ko-KR');

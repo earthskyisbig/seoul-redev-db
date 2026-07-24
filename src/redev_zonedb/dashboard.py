@@ -23,6 +23,7 @@ def build_data(con, fin_top=15, title="서울 재개발구역 데이터베이스
     """DB → 대시보드 DATA dict."""
     st = db.stats(con)
     total = st["total"]
+    pct = (lambda n: n / total * 100) if total else (lambda n: 0)   # 빈 DB 0-나눗셈 방지
 
     # 단계별 (표준 순서)
     stages = [[s, st["by_stage"].get(s, 0)] for s in _STAGE_ORDER if st["by_stage"].get(s, 0)]
@@ -71,7 +72,7 @@ def build_data(con, fin_top=15, title="서울 재개발구역 데이터베이스
             "eyebrow": "Redev Zones DB · Seoul", "title": title,
             "lede": "서울 25개 자치구 정비사업 구역 전체를 사업 단계와 함께 추적하는 데이터베이스의 현재 상태.",
             "pills": [f"데이터 기준 {date.today().isoformat()}", f"출처 · {source}"],
-            "type_sub": f"재개발 계열(재개발·재정비촉진·공공재개발 등)을 합치면 {redev:,}건으로 전체의 {redev/total*100:.0f}%.",
+            "type_sub": f"재개발 계열(재개발·재정비촉진·공공재개발 등)을 합치면 {redev:,}건으로 전체의 {pct(redev):.0f}%.",
             "footer": ("생성: <code>redev-db dashboard</code> · 데이터: <code>redev_zones.db</code>. "
                        "본 대시보드는 투자 참고 자료이며 매수 전 등기부·건축물대장·구청 확인이 필요합니다."),
             "total": total,
