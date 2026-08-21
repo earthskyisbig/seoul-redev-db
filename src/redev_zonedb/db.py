@@ -14,7 +14,8 @@ COLUMNS = {
     "name":            "TEXT NOT NULL",   # 구역명
     "gu":              "TEXT",            # 자치구
     "dong":            "TEXT",            # 법정동
-    "type":            "TEXT",            # 재개발/재건축/공공재개발/재정비촉진/가로주택정비 등
+    "type":            "TEXT",            # 재개발/재건축/공공재개발/재정비촉진/가로주택정비 등 (정보몽땅 공식)
+    "subtype":         "TEXT",            # 세부유형 태그: 모아타운/신통기획/역세권/도심복합/자율정비
     "stage":           "TEXT",            # 표준 단계(아래 STANDARD_STAGES)
     "stage_date":      "TEXT",            # 단계 근거일(YYYY-MM-DD 또는 YYYY-MM)
     "area_m2":         "REAL",            # 구역면적(㎡)
@@ -29,6 +30,9 @@ COLUMNS = {
     "member_price_84": "INTEGER",         # 84㎡ 조합원분양가(원)
     "contribution_84": "INTEGER",         # 84㎡ 기준 추가분담금(원)
     "entry_price_min": "INTEGER",         # 진입가 하단(원)
+    "market_price":    "INTEGER",         # 매물 시세/매매가 대표값(원)
+    "premium":         "INTEGER",         # 프리미엄 대표값(원)
+    "construction_cost_3p": "INTEGER",    # 3.3㎡당 공사비(원)
     "buyable":         "TEXT",            # 매수 가능성: 가능/조건부/불가/미확인
     "risk_grade":      "TEXT",            # 리스크 등급: 하/중/중~상/상/매수불가
     "note":            "TEXT",            # 특이사항
