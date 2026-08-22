@@ -137,6 +137,21 @@ details.gu[open] summary::after{content:"\2212"}
 .st-unk{background:transparent;border:1px dashed var(--mid-gray);color:var(--st-unk-tx)}
 .dir-count{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:13px;color:var(--ink-3);margin-bottom:12px}
 .dir-empty{padding:26px;text-align:center;color:var(--ink-3);font-style:italic}
+/* 투자 검토 상세 뷰 */
+.dt-filters{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px}
+.dt-filters .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dt-filters .glabel{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-right:2px}
+.dt-chip{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:12.5px;font-weight:600;padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer}
+.dt-chip.on{background:var(--surface);color:var(--accent);border-color:var(--accent)}
+#dtBody td{font-size:13.5px}
+.pill-b{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.b-good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.b-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.b-crit{background:color-mix(in srgb,var(--crit) 18%,transparent);color:var(--crit)}
+.b-mut{background:var(--bg-soft);color:var(--ink-3)}
+#dtBody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.conf{font-size:11px;font-weight:600;color:var(--ink-3)}
+.dt-empty{padding:24px;text-align:center;color:var(--ink-3);font-style:italic}
 .theme-switch{position:fixed;top:14px;right:14px;z-index:60;display:flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--surface) 86%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(8px)}
 .theme-switch button{font-family:"Poppins","Apple SD Gothic Neo",sans-serif;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;border:0;background:transparent;color:var(--ink-3);cursor:pointer;line-height:1;display:flex;align-items:center;gap:4px}
 .theme-switch button.on{background:var(--accent);color:#fff}
@@ -226,7 +241,41 @@ footer code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:v
   </div>
 </section>
 
-<section class="reveal">
+<section class="reveal" id="detailSection">
+  <div class="wrap">
+    <div class="eyebrow">Investment View</div>
+    <h2 id="dtTitle"></h2>
+    <p class="sub">사업시행인가~착공 구역의 상세 재무·현황. 매수 가능성·리스크·비례율로 걸러 투자 검토용으로 보세요. 값이 빈 칸은 아직 공표되지 않은 항목(억지로 채우지 않음), 신뢰도 A(공식)·B(언론)·C(추정)로 표시됩니다.</p>
+    <div class="dt-filters">
+      <div class="grp"><span class="glabel">매수</span>
+        <button class="dt-chip on" data-f="buy" data-v="">전체</button>
+        <button class="dt-chip" data-f="buy" data-v="가능">가능</button>
+        <button class="dt-chip" data-f="buy" data-v="조건부">조건부</button>
+        <button class="dt-chip" data-f="buy" data-v="불가">불가</button>
+      </div>
+      <div class="grp"><span class="glabel">리스크</span>
+        <button class="dt-chip on" data-f="risk" data-v="">전체</button>
+        <button class="dt-chip" data-f="risk" data-v="하">하</button>
+        <button class="dt-chip" data-f="risk" data-v="중">중</button>
+        <button class="dt-chip" data-f="risk" data-v="상">중~상·상</button>
+      </div>
+      <div class="grp"><span class="glabel">단계</span>
+        <button class="dt-chip on" data-f="stage" data-v="">전체</button>
+        <button class="dt-chip" data-f="stage" data-v="관리처분">관리처분</button>
+        <button class="dt-chip" data-f="stage" data-v="착공">착공</button>
+        <button class="dt-chip" data-f="stage" data-v="사업시행인가">사업시행인가</button>
+      </div>
+      <input class="search" id="dtSearch" type="search" placeholder="구역·구·시공사 검색" style="min-width:160px">
+    </div>
+    <div class="dir-count" id="dtCount"></div>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>구역</th><th>단계</th><th>유형</th><th class="r">세대</th><th>시공사</th><th class="r">비례율</th><th class="r">84㎡분양</th><th>매수</th><th>리스크</th></tr></thead>
+      <tbody id="dtBody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="bg-soft reveal">
   <div class="wrap">
     <div class="eyebrow">Directory</div>
     <h2 id="dirTitle"></h2>
@@ -375,13 +424,55 @@ function renderDir(){
     const zs=[...byGu[gu]].sort((a,b)=>(SORD[a[3]]??9)-(SORD[b[3]]??9)||a[1].localeCompare(b[1],'ko'));
     const comp={early:0,entry:0,late:0,done:0,unk:0}; zs.forEach(z=>comp[PHASE(z[3])]++);
     const strip=['early','entry','late','done','unk'].filter(p=>comp[p]>0).map(p=>`<span style="width:${comp[p]/zs.length*100}%;background:${PH_SW[p]}"></span>`).join('');
-    const rows=zs.map(z=>`<div class="zrow"><span class="stbadge ${PH_CLASS[PHASE(z[3])]}">${z[3]}</span><span class="zname">${z[1]}</span><span class="ztype">${z[2]||''}</span></div>`).join('');
+    const rows=zs.map(z=>`<div class="zrow"><span class="stbadge ${PH_CLASS[PHASE(z[3])]}">${z[3]}</span><span class="zname">${z[1]}</span><span class="ztype">${z[4]?'<b style="color:var(--accent)">'+z[4]+'</b> · ':''}${z[2]||''}</span></div>`).join('');
     return `<details class="gu"${open?' open':''}><summary><span class="gu-name">${gu}</span><span class="gu-cnt num">${fmt(zs.length)}건</span><span class="gu-strip">${strip}</span></summary><div class="zlist">${rows}</div></details>`;
   }).join('');
 }
 document.getElementById('zsearch').addEventListener('input',e=>{curQ=e.target.value;renderDir();});
 document.querySelectorAll('#phaseChips .chip').forEach(c=>c.addEventListener('click',()=>{
   document.querySelectorAll('#phaseChips .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');curPh=c.dataset.ph;renderDir();}));
+
+// ── 투자 검토 상세 뷰 ──
+(function(){
+  const sec=document.getElementById('detailSection');
+  if(!DATA.detail || !DATA.detail.length){ sec.classList.add('hidden'); return; }
+  document.getElementById('dtTitle').textContent = `후기단계 투자 검토 뷰 — ${fmt(M.late_total)}구역`;
+  const F={buy:'',risk:'',stage:'',q:''};
+  const RC=r=> r==='하'?'b-good': r==='중'?'b-mut': (r==='중~상'||r==='상')?'b-warn': r==='매수불가'?'b-crit':'b-mut';
+  const BC=b=> b==='가능'?'b-good': b==='조건부'?'b-warn': (b==='불가'||b==='매수불가')?'b-crit':'b-mut';
+  function render(){
+    const q=F.q.trim().toLowerCase();
+    const rows=DATA.detail.filter(d=>{
+      if(F.buy && !(d[8]||'').includes(F.buy)) return false;
+      if(F.risk){ if(F.risk==='상'){ if(!(d[9]==='중~상'||d[9]==='상')) return false; } else if(d[9]!==F.risk) return false; }
+      if(F.stage && d[2]!==F.stage) return false;
+      if(q && !((d[0]||'').toLowerCase().includes(q)||(d[1]||'').includes(q)||(d[5]||'').toLowerCase().includes(q))) return false;
+      return true;
+    });
+    document.getElementById('dtCount').textContent=`${fmt(rows.length)}구역 표시`+(rows.length!==DATA.detail.length?` (후기단계 ${fmt(DATA.detail.length)})`:'');
+    const b=document.getElementById('dtBody');
+    if(!rows.length){ b.innerHTML='<tr><td colspan="9" class="dt-empty">조건에 맞는 구역이 없습니다.</td></tr>'; return; }
+    b.innerHTML=rows.map(d=>{
+      const price=d[7]?(d[7]/1e8).toFixed(1)+'억':'·', pr=d[6]?d[6].toFixed(2)+'%':'·';
+      const conf=d[10]?`<span class="conf"> ${d[10]}</span>`:'';
+      return `<tr><td><b>${d[0]}</b><span class="gu">${d[1]}</span></td>
+        <td><span class="stbadge ${PH_CLASS[PHASE(d[2])]}">${d[2]}</span></td>
+        <td style="font-size:12.5px;color:var(--ink-2)">${d[3]||''}</td>
+        <td class="r">${d[4]?fmt(d[4]):'·'}</td>
+        <td style="font-size:12.5px">${d[5]||'·'}</td>
+        <td class="r${d[6]&&d[6]>=100?' prate-hi':''}">${pr}</td>
+        <td class="r">${price}</td>
+        <td><span class="pill-b ${BC(d[8])}">${d[8]}</span></td>
+        <td><span class="pill-b ${RC(d[9])}">${d[9]||'·'}</span>${conf}</td></tr>`;
+    }).join('');
+  }
+  document.querySelectorAll('.dt-chip').forEach(c=>c.addEventListener('click',()=>{
+    const f=c.dataset.f; document.querySelectorAll('.dt-chip[data-f="'+f+'"]').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); F[f]=c.dataset.v; render();
+  }));
+  document.getElementById('dtSearch').addEventListener('input',e=>{F.q=e.target.value;render();});
+  render();
+})();
 
 renderGu('total'); renderDir(); bindBars();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in-view');}),{threshold:.12});

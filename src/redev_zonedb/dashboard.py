@@ -52,17 +52,35 @@ def build_data(con, fin_top=15, title="서울 재개발구역 데이터베이스
     # 관심물건
     watch = [dict(r) for r in db.watch_list(con)]
 
-    # 전체 디렉토리
-    zones = [[r["gu"], r["name"], r["type"] or "", r["stage"] or "미상"]
-             for r in con.execute("SELECT gu,name,type,stage FROM zones ORDER BY gu,name")]
+    # 전체 디렉토리 (세부유형 포함)
+    zones = [[r["gu"], r["name"], r["type"] or "", r["stage"] or "미상", r["subtype"] or ""]
+             for r in con.execute("SELECT gu,name,type,stage,subtype FROM zones ORDER BY gu,name")]
+
+    # 후기단계 상세 뷰 (투자 검토용) — 사업시행인가~착공
+    LATE = ("사업시행인가", "관리처분", "이주철거", "착공")
+    _stage_rank = {"사업시행인가": 0, "관리처분": 1, "이주철거": 2, "착공": 3}
+    detail = []
+    for r in con.execute(
+            "SELECT gu,name,stage,subtype,type,total_units,contractor,proportion_rate,"
+            "member_price_84,buyable,risk_grade,confidence FROM zones "
+            f"WHERE stage IN ({','.join('?'*len(LATE))}) ORDER BY gu,name", LATE):
+        detail.append([
+            r["name"], r["gu"], r["stage"], r["subtype"] or r["type"] or "",
+            r["total_units"], r["contractor"] or "", r["proportion_rate"],
+            r["member_price_84"], r["buyable"] or "미확인", r["risk_grade"] or "",
+            r["confidence"] or "",
+        ])
+    detail.sort(key=lambda d: (_stage_rank.get(d[2], 9), -(d[6] or 0)))
+    late_total = len(detail)
 
     # 타일
     prog = sum(c for s, c in st["by_stage"].items() if s != "준공")
+    buyable_ok = sum(1 for d in detail if d[8] == "가능")
     tiles = [
         {"k": "전체 구역", "v": f"{total:,}", "s": f"{len(gu)}개 자치구"},
         {"k": "관리처분 단계", "v": f"{st['by_stage'].get('관리처분', 0):,}", "s": "재무 집중보강 대상", "accent": True},
-        {"k": "진행 중 구역", "v": f"{prog:,}", "s": f"준공 {st['by_stage'].get('준공', 0)} 제외"},
-        {"k": "비례율 확보", "v": f"{st['filled']:,}", "s": "주로 관리처분 단계"},
+        {"k": "후기단계 상세", "v": f"{late_total:,}", "s": "사업시행인가~착공 보강"},
+        {"k": "매수 가능", "v": f"{buyable_ok:,}", "s": "후기단계 중 승계 가능"},
     ]
     if watch:
         tiles.append({"k": "관심 경매물건", "v": f"{len(watch):,}", "s": "watchlist"})
@@ -75,10 +93,10 @@ def build_data(con, fin_top=15, title="서울 재개발구역 데이터베이스
             "type_sub": f"재개발 계열(재개발·재정비촉진·공공재개발 등)을 합치면 {redev:,}건으로 전체의 {pct(redev):.0f}%.",
             "footer": ("생성: <code>redev-db dashboard</code> · 데이터: <code>redev_zones.db</code>. "
                        "본 대시보드는 투자 참고 자료이며 매수 전 등기부·건축물대장·구청 확인이 필요합니다."),
-            "total": total,
+            "total": total, "late_total": late_total,
         },
         "tiles": tiles, "stages": stages, "gu": gu, "types": types,
-        "fin": fin, "watchlist": watch, "zones": zones,
+        "fin": fin, "watchlist": watch, "zones": zones, "detail": detail,
     }
 
 
