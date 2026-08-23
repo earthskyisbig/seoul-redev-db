@@ -275,7 +275,30 @@ footer code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:v
   </div>
 </section>
 
-<section class="bg-soft reveal">
+<section class="bg-soft reveal" id="sintongSection">
+  <div class="wrap">
+    <div class="eyebrow">Sintong · 신속통합기획</div>
+    <h2 id="stTitle"></h2>
+    <p class="sub">서울시 신속통합기획(신통기획) 재개발 대상지. 대부분 후보지선정~구역지정 초기 단계라 비례율·분담금은 아직 형성되지 않았고, 확보되는 지표는 면적·예정세대·주민 동의율입니다. 진행이 앞선 순으로 정렬됩니다.</p>
+    <div class="dt-filters">
+      <div class="grp"><span class="glabel">단계</span>
+        <button class="dt-chip on" data-sf="" >전체</button>
+        <button class="dt-chip" data-sf="조합설립">조합설립+</button>
+        <button class="dt-chip" data-sf="구역지정">구역지정</button>
+        <button class="dt-chip" data-sf="추진위">추진위</button>
+        <button class="dt-chip" data-sf="구역지정전">구역지정전</button>
+      </div>
+      <input class="search" id="stSearch" type="search" placeholder="구역·구 검색" style="min-width:160px">
+    </div>
+    <div class="dir-count" id="stCount"></div>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>구역</th><th>단계</th><th class="r">면적㎡</th><th class="r">예정세대</th><th class="r">동의율</th></tr></thead>
+      <tbody id="stBody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="reveal">
   <div class="wrap">
     <div class="eyebrow">Directory</div>
     <h2 id="dirTitle"></h2>
@@ -471,6 +494,39 @@ document.querySelectorAll('#phaseChips .chip').forEach(c=>c.addEventListener('cl
     c.classList.add('on'); F[f]=c.dataset.v; render();
   }));
   document.getElementById('dtSearch').addEventListener('input',e=>{F.q=e.target.value;render();});
+  render();
+})();
+
+// ── 신통기획 대상지 뷰 ──
+(function(){
+  const sec=document.getElementById('sintongSection');
+  if(!DATA.sintong || !DATA.sintong.length){ sec.classList.add('hidden'); return; }
+  document.getElementById('stTitle').textContent = `신속통합기획 대상지 — ${fmt(M.sintong_total)}구역`;
+  const LATEPLUS=['조합설립','사업시행인가','관리처분','이주철거','착공'];
+  let sf='', sq='';
+  function render(){
+    const q=sq.trim().toLowerCase();
+    const rows=DATA.sintong.filter(s=>{
+      if(sf){ if(sf==='조합설립'){ if(!LATEPLUS.includes(s[2])) return false; } else if(s[2]!==sf) return false; }
+      if(q && !((s[0]||'').toLowerCase().includes(q)||(s[1]||'').includes(q))) return false;
+      return true;
+    });
+    document.getElementById('stCount').textContent=`${fmt(rows.length)}구역 표시`+(rows.length!==DATA.sintong.length?` (신통 ${fmt(DATA.sintong.length)})`:'');
+    const b=document.getElementById('stBody');
+    if(!rows.length){ b.innerHTML='<tr><td colspan="5" class="dt-empty">조건에 맞는 구역이 없습니다.</td></tr>'; return; }
+    b.innerHTML=rows.map(s=>{
+      const area=s[3]?fmt(Math.round(s[3])):'·', units=s[4]?fmt(s[4]):'·', cons=s[5]?s[5].toFixed(1)+'%':'·';
+      return `<tr><td><b>${s[0]}</b><span class="gu">${s[1]}</span></td>
+        <td><span class="stbadge ${PH_CLASS[PHASE(s[2])]}">${s[2]}</span></td>
+        <td class="r">${area}</td><td class="r">${units}</td>
+        <td class="r${s[5]?' prate-hi':''}">${cons}</td></tr>`;
+    }).join('');
+  }
+  document.querySelectorAll('.dt-chip[data-sf]').forEach(c=>c.addEventListener('click',()=>{
+    document.querySelectorAll('.dt-chip[data-sf]').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); sf=c.dataset.sf; render();
+  }));
+  document.getElementById('stSearch').addEventListener('input',e=>{sq=e.target.value;render();});
   render();
 })();
 

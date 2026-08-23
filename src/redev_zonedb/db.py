@@ -19,6 +19,7 @@ COLUMNS = {
     "stage":           "TEXT",            # 표준 단계(아래 STANDARD_STAGES)
     "stage_date":      "TEXT",            # 단계 근거일(YYYY-MM-DD 또는 YYYY-MM)
     "area_m2":         "REAL",            # 구역면적(㎡)
+    "consent_rate":    "REAL",            # 주민 동의율(%) — 신통·후보지 초기단계 지표
     "members":         "INTEGER",         # 조합원수
     "total_units":     "INTEGER",         # 총 건립 세대수
     "general_units":   "INTEGER",         # 일반분양 세대수

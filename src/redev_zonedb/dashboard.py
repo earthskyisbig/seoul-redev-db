@@ -49,6 +49,16 @@ def build_data(con, fin_top=15, title="서울 재개발구역 데이터베이스
                "SELECT name,gu,proportion_rate,total_units,members,note FROM zones "
                "WHERE proportion_rate IS NOT NULL ORDER BY proportion_rate DESC LIMIT ?", (fin_top,))]
 
+    # 신통기획 대상지 (subtype='신통기획')
+    _srank = {"구역지정전": 0, "구역지정": 1, "추진위": 2, "조합설립": 3, "사업시행인가": 4,
+              "관리처분": 5, "이주철거": 6, "착공": 7, "준공": 8, "미상": 9}
+    sintong = [[r["name"], r["gu"], r["stage"] or "미상", r["area_m2"], r["total_units"],
+                r["consent_rate"], r["subtype"]]
+               for r in con.execute("SELECT name,gu,stage,area_m2,total_units,consent_rate,subtype "
+                                     "FROM zones WHERE subtype='신통기획' ORDER BY gu,name")]
+    # 진행 앞선 순
+    sintong.sort(key=lambda s: (-_srank.get(s[2], 9), -(s[3] or 0)))
+
     # 관심물건
     watch = [dict(r) for r in db.watch_list(con)]
 
@@ -93,10 +103,10 @@ def build_data(con, fin_top=15, title="서울 재개발구역 데이터베이스
             "type_sub": f"재개발 계열(재개발·재정비촉진·공공재개발 등)을 합치면 {redev:,}건으로 전체의 {pct(redev):.0f}%.",
             "footer": ("생성: <code>redev-db dashboard</code> · 데이터: <code>redev_zones.db</code>. "
                        "본 대시보드는 투자 참고 자료이며 매수 전 등기부·건축물대장·구청 확인이 필요합니다."),
-            "total": total, "late_total": late_total,
+            "total": total, "late_total": late_total, "sintong_total": len(sintong),
         },
         "tiles": tiles, "stages": stages, "gu": gu, "types": types,
-        "fin": fin, "watchlist": watch, "zones": zones, "detail": detail,
+        "fin": fin, "watchlist": watch, "zones": zones, "detail": detail, "sintong": sintong,
     }
 
 
